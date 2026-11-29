@@ -130,7 +130,7 @@ export class CharacterSelect {
       }
       .c2185-mode-btn:hover { background: #00f0ff; color: #050811; }
 
-      /* Spotlight Carousel Layout matching sketch */
+      /* Spotlight Carousel Layout */
       .c2185-carousel {
         flex: 1; display: grid; grid-template-columns: 52px minmax(220px, 310px) 1fr 52px;
         gap: 16px; align-items: center; overflow: hidden; padding: 4px 2px;
@@ -156,18 +156,61 @@ export class CharacterSelect {
       }
       .c2185-portrait-frame img { width: 100%; height: 100%; object-fit: cover; }
       .c2185-portrait-initials { font-size: 64px; font-weight: 800; color: #ff2a85; letter-spacing: 0.08em; }
+
+      /* Centered 3D Textured Voice Button Dock */
       .c2185-portrait-footer {
-        position: absolute; left: 10px; right: 10px; bottom: 10px;
-        display: flex; justify-content: space-between; align-items: center; gap: 6px;
-        background: rgba(5, 8, 17, 0.86); border: 1px solid rgba(0, 240, 255, 0.35);
-        border-radius: 12px; padding: 6px 10px; backdrop-filter: blur(6px);
+        position: absolute; left: 0; right: 0; bottom: 14px;
+        display: flex; justify-content: center; align-items: center;
+        pointer-events: none;
       }
-      .c2185-voice-tag { font-size: 10.5px; color: #fbbf24; font-family: monospace; }
       .c2185-speak-btn {
-        background: #ff2a85; color: #fff; border: none; border-radius: 6px;
-        padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+        pointer-events: auto;
+        min-width: 118px;
+        padding: 9px 24px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 180, 210, 0.55);
+        background-image:
+          repeating-linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.09) 0px,
+            rgba(255, 255, 255, 0.09) 2px,
+            rgba(0, 0, 0, 0.15) 2px,
+            rgba(0, 0, 0, 0.15) 4px
+          ),
+          linear-gradient(180deg, #ff4d97 0%, #db1f6f 52%, #a61151 100%);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+        cursor: pointer;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.45),
+          inset 0 -2px 3px rgba(0, 0, 0, 0.35),
+          0 5px 0 #6b0b34,
+          0 8px 18px rgba(0, 0, 0, 0.65),
+          0 0 14px rgba(255, 42, 133, 0.4);
+        transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
       }
-      .c2185-speak-btn:hover { filter: brightness(1.15); }
+      .c2185-speak-btn:hover {
+        filter: brightness(1.12);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.55),
+          inset 0 -2px 3px rgba(0, 0, 0, 0.35),
+          0 5px 0 #6b0b34,
+          0 10px 22px rgba(0, 0, 0, 0.7),
+          0 0 20px rgba(255, 42, 133, 0.65);
+      }
+      .c2185-speak-btn:active {
+        transform: translateY(4px);
+        box-shadow:
+          inset 0 2px 4px rgba(0, 0, 0, 0.45),
+          0 1px 0 #6b0b34,
+          0 3px 8px rgba(0, 0, 0, 0.55),
+          0 0 10px rgba(255, 42, 133, 0.35);
+      }
+
       .c2185-stats-box {
         height: 100%; max-height: 460px; overflow-y: auto;
         background: #050811; border: 1px solid rgba(56, 189, 248, 0.45);
@@ -329,7 +372,6 @@ export class CharacterSelect {
       });
     };
 
-    // Keyboard Left/Right arrow support while setup overlay is visible
     window.addEventListener("keydown", (e) => {
       if (this.el.classList.contains("hidden") || this.viewMode !== "carousel") return;
       if (document.activeElement?.tagName === "INPUT" || document.activeElement?.tagName === "SELECT") return;
@@ -432,8 +474,11 @@ export class CharacterSelect {
     const line = this._getFlavorLine(char);
     const role = getField(char, ["voice_role"], "Street");
     const slug = char.slug || char.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const rawStability = char.voice_stability;
+    const stability = rawStability !== undefined && rawStability !== null && String(rawStability).trim() !== ""
+      ? Number(rawStability)
+      : undefined;
 
-    // 1. Play cached carbasset MP3 if available (0 API calls), or stream live if user opted in
     if (this.tts) {
       await this.tts.init();
       const cached = this.tts.findCachedClip({ text: line, speaker: slug, role, intent: "flavor" });
@@ -442,6 +487,7 @@ export class CharacterSelect {
           role,
           speaker: slug,
           voiceId: char.elevenlabs_voice_id || undefined,
+          stability: Number.isFinite(stability) ? stability : undefined,
           intent: "flavor",
           cacheOnly: !this.liveVoicePreview,
         });
@@ -449,7 +495,6 @@ export class CharacterSelect {
       }
     }
 
-    // 2. Instant zero-cost Web Speech fallback until the character's .mp3 is archived in carbasset
     if ("speechSynthesis" in window) {
       const u = new SpeechSynthesisUtterance(line);
       if (role === "Synth") { u.pitch = 0.85; u.rate = 1.08; }
@@ -508,8 +553,6 @@ export class CharacterSelect {
     const origin = getField(c, ["origin", "origin_race", "race"], "Unknown");
     const cls = getField(c, ["class", "character_class"], "Operative");
     const archetype = getField(c, ["archetype_subclass"], "");
-    const voiceRole = getField(c, ["voice_role"], "Street");
-    const voiceDesc = getField(c, ["voice_type_description", "voice_description"], `${voiceRole} archetype voice`);
     const flavorLine = this._getFlavorLine(c);
     const stats = getField(c, ["ability_scores_str_dex_con_int_wis_cha", "stats", "ability_scores"], "");
     const skills = getField(c, ["skill_proficiencies", "skills"], "Streetwise, Perception");
@@ -530,8 +573,7 @@ export class CharacterSelect {
         <div class="c2185-portrait-frame">
           ${portraitHtml}
           <div class="c2185-portrait-footer">
-            <span class="c2185-voice-tag">VOICE: ${voiceRole.toUpperCase()}</span>
-            <button type="button" class="c2185-speak-btn" id="cs-replay-voice">🔊 Sample</button>
+            <button type="button" class="c2185-speak-btn" id="cs-replay-voice">Voice</button>
           </div>
         </div>
 
@@ -539,7 +581,6 @@ export class CharacterSelect {
           <h3>${c.name}</h3>
           <div class="c2185-submeta">${origin} • ${cls}${archetype ? ` (${archetype})` : ""}</div>
           <div class="c2185-flavor-quote">"${flavorLine}"</div>
-          <div class="c2185-kv"><strong>Voice Profile:</strong> ${voiceDesc}</div>
           ${stats ? `<div class="c2185-kv"><strong>Ability Scores:</strong> ${stats}</div>` : ""}
           <div class="c2185-kv"><strong>Skills:</strong> ${skills}</div>
           <div class="c2185-kv"><strong>Starter Gear:</strong> ${weapons}</div>

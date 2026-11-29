@@ -474,10 +474,15 @@ export class CharacterSelect {
     const line = this._getFlavorLine(char);
     const role = getField(char, ["voice_role"], "Street");
     const slug = char.slug || char.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const rawStability = char.voice_stability;
-    const stability = rawStability !== undefined && rawStability !== null && String(rawStability).trim() !== ""
-      ? Number(rawStability)
-      : undefined;
+
+    const parseOptNum = (v) =>
+      v !== undefined && v !== null && String(v).trim() !== "" && Number.isFinite(Number(v))
+        ? Number(v)
+        : undefined;
+
+    const stability = parseOptNum(char.voice_stability);
+    const similarityBoost = parseOptNum(char.voice_similarity);
+    const modelId = String(char.tts_model || "").trim() || undefined;
 
     if (this.tts) {
       await this.tts.init();
@@ -487,7 +492,9 @@ export class CharacterSelect {
           role,
           speaker: slug,
           voiceId: char.elevenlabs_voice_id || undefined,
-          stability: Number.isFinite(stability) ? stability : undefined,
+          stability,
+          similarityBoost,
+          modelId,
           intent: "flavor",
           cacheOnly: !this.liveVoicePreview,
         });

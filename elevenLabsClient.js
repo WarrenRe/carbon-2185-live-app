@@ -153,7 +153,14 @@ export class ElevenLabsClient {
         method: "POST",
         signal: this.abortController.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: cleanText, role, voiceId: options.voiceId || undefined }),
+        body: JSON.stringify({
+          text: cleanText,
+          role,
+          voiceId: options.voiceId || undefined,
+          stability: options.stability,
+          similarityBoost: options.similarityBoost,
+          modelId: options.modelId || undefined,
+        }),
       });
 
       this._syncQuotaHeaders(response.headers);

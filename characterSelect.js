@@ -31,7 +31,14 @@ function getInitials(name) {
     .map((w) => w[0]?.toUpperCase() || "")
     .join("");
 }
-
+function shuffleArray(list) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 export class CharacterSelect {
   constructor(resolver, ttsOrLaunch, maybeLaunch) {
     this.resolver = resolver;
@@ -390,7 +397,15 @@ export class CharacterSelect {
       return bReady - aReady || a.name.localeCompare(b.name);
     });
 
-    this.characters = this.resolver.getCollection("Premade_Characters");
+   const READY_PORTRAITS_FIRST = true; // Set false for a pure 60-character shuffle
+   const rawChars = this.resolver.getCollection("Premade_Characters");
+    if (READY_PORTRAITS_FIRST) {
+      const ready = rawChars.filter((c) => c.image_2d && c.image_status !== "PLACEHOLDER");
+      const pending = rawChars.filter((c) => !c.image_2d || c.image_status === "PLACEHOLDER");
+      this.characters = [...shuffleArray(ready), ...shuffleArray(pending)];
+    } else {
+      this.characters = shuffleArray(rawChars);
+    }
     this.selectedLocation = this.locations[0] || null;
 
     this._populateFilters();

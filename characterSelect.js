@@ -233,6 +233,20 @@ export class CharacterSelect {
       }
       .c2185-kv { margin: 5px 0; color: #cbd5e1; }
       .c2185-kv strong { color: #38bdf8; }
+      .c2185-chip-wrap { display: inline-flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; vertical-align: middle; }
+.c2185-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 600;
+  background: rgba(15, 23, 42, 0.95); color: #e2f1ff;
+  border: 1px solid rgba(56, 189, 248, 0.45); cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.c2185-chip:hover { border-color: #00f0ff; background: rgba(0, 240, 255, 0.18); transform: translateY(-1px); }
+.c2185-chip.ability { border-color: rgba(0, 240, 255, 0.55); color: #7dd3fc; }
+.c2185-chip.skill { border-color: rgba(74, 222, 128, 0.5); color: #bbf7d0; }
+.c2185-chip.gear { border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+.c2185-chip.knowledge { border-color: rgba(192, 132, 252, 0.55); color: #e9d5ff; }
+.c2185-chip.influence { border-color: rgba(255, 42, 133, 0.55); color: #fbcfe8; }
 
       /* Filtered Grid View */
       .c2185-char-grid {
@@ -571,7 +585,21 @@ export class CharacterSelect {
       this._renderCarousel(stage);
     }
   }
-
+  _renderClickableChips(rawText, category) {
+  return String(rawText || "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((entry) => {
+      const match = entry.match(/^(.+?)\s+([+-]?\d+)$/);
+      const name = match ? match[1].trim() : entry;
+      const val = match ? match[2].trim() : "";
+      const safeName = name.replace(/"/g, "&quot;");
+      const safeVal = val.replace(/"/g, "&quot;");
+      return `<button type="button" class="c2185-chip ${category}" data-cat="${category}" data-name="${safeName}" data-val="${safeVal}">${entry}</button>`;
+    })
+    .join("");
+}
   _renderCarousel(stage) {
     const c = this.selectedCharacter || this.filteredCharacters[0];
     const origin = getField(c, ["origin", "origin_race", "race"], "Unknown");
@@ -605,11 +633,11 @@ export class CharacterSelect {
           <h3>${c.name}</h3>
           <div class="c2185-submeta">${origin} • ${cls}${archetype ? ` (${archetype})` : ""}</div>
           <div class="c2185-flavor-quote">"${flavorLine}"</div>
-          ${stats ? `<div class="c2185-kv"><strong>Ability Scores:</strong> ${stats}</div>` : ""}
-          <div class="c2185-kv"><strong>Skills:</strong> ${skills}</div>
-          <div class="c2185-kv"><strong>Starter Gear:</strong> ${weapons}</div>
-          ${knowledge ? `<div class="c2185-kv"><strong>Knowledge:</strong> ${knowledge}</div>` : ""}
-          ${influence ? `<div class="c2185-kv"><strong>Influence:</strong> ${influence}</div>` : ""}
+      ${stats ? `<div class="c2185-kv"><strong>Ability Scores:</strong> <span class="c2185-chip-wrap">${this._renderClickableChips(stats, "ability")}</span></div>` : ""}
+       <div class="c2185-kv"><strong>Skills:</strong> <span class="c2185-chip-wrap">${this._renderClickableChips(skills, "skill")}</span></div>
+       <div class="c2185-kv"><strong>Starter Gear:</strong> <span class="c2185-chip-wrap">${this._renderClickableChips(weapons, "gear")}</span></div>
+       ${knowledge ? `<div class="c2185-kv"><strong>Knowledge:</strong> <span class="c2185-chip-wrap">${this._renderClickableChips(knowledge, "knowledge")}</span></div>` : ""}
+       ${influence ? `<div class="c2185-kv"><strong>Influence:</strong> <span class="c2185-chip-wrap">${this._renderClickableChips(influence, "influence")}</span></div>` : ""}
           <div class="c2185-kv" style="margin-top:8px;"><strong>Dossier:</strong> ${backstory}</div>
         </div>
 
@@ -620,6 +648,15 @@ export class CharacterSelect {
     stage.querySelector("#cs-prev").onclick = () => this.stepCharacter(-1);
     stage.querySelector("#cs-next").onclick = () => this.stepCharacter(1);
     stage.querySelector("#cs-replay-voice").onclick = () => this._playCharacterSample(c);
+    stage.querySelectorAll(".c2185-chip").forEach((btn) => {
+   btn.onclick = () =>
+     this.traitModal.open({
+       category: btn.dataset.cat,
+       name: btn.dataset.name,
+       value: btn.dataset.val,
+       characterName: c.name,
+     });
+ });
   }
 
   _renderGrid(stage) {

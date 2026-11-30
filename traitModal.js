@@ -127,18 +127,6 @@ export class TraitModal {
         position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
       }
       .c2185-tmodal-glyph { font-size: 30px; font-weight: 900; color: #00f0ff; letter-spacing: 0.06em; }
-      @media (max-width: 600px) { .c2185-tmodal-grid { grid-template-columns: 1fr; } }
-      .c2185-tmodal-square {
-        width: 180px; height: 180px; aspect-ratio: 1 / 1; border-radius: 12px;
-        border: 2px solid rgba(0, 240, 255, 0.55); overflow: hidden;
-        background: radial-gradient(circle at top, #1e1b4b, #050811 82%);
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        text-align: center; padding: 10px; position: relative;
-      }
-      .c2185-tmodal-square img {
-        position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-      }
-      .c2185-tmodal-glyph { font-size: 38px; font-weight: 900; color: #00f0ff; letter-spacing: 0.06em; }
       .c2185-tmodal-file {
         margin-top: 8px; font-size: 9.5px; font-family: monospace; color: #94a3b8; word-break: break-all;
       }

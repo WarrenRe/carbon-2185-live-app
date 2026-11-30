@@ -70,6 +70,7 @@ export class CharacterSelect {
 
     this._injectStyles();
     this._buildDom();
+    this.traitModal = new TraitModal(this.resolver);
   }
 
   _injectStyles() {

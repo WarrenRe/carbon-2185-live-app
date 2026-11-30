@@ -1,3 +1,4 @@
+import { TraitModal } from "./traitModal.js";
 // characterSelect.js — Spotlight Character Carousel (with Filter Grid Toggle) & Sample Flavor Audio on Advance
 const DIFFICULTY_TIERS = [
   { label: "Street Rookie", level: 1, desc: "Fresh off the transit pod. High stakes, raw chrome." },

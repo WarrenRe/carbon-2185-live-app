@@ -111,9 +111,22 @@ export class TraitModal {
         font-size: 16px; font-weight: 800; cursor: pointer;
       }
       .c2185-tmodal-close:hover { background: #ff2a85; color: #050811; }
-      .c2185-tmodal-grid {
-        display: grid; grid-template-columns: 180px 1fr; gap: 18px; align-items: start;
+.c2185-tmodal-grid {
+        display: grid; grid-template-columns: 140px 1fr; gap: 20px; align-items: start;
       }
+      @media (max-width: 600px) { .c2185-tmodal-grid { grid-template-columns: 1fr; } }
+      .c2185-tmodal-square {
+        box-sizing: border-box;
+        width: 140px; height: 140px; aspect-ratio: 1 / 1; border-radius: 12px;
+        border: 2px solid rgba(0, 240, 255, 0.55); overflow: hidden;
+        background: radial-gradient(circle at top, #1e1b4b, #050811 82%);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        text-align: center; padding: 8px; position: relative;
+      }
+      .c2185-tmodal-square img {
+        position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      }
+      .c2185-tmodal-glyph { font-size: 30px; font-weight: 900; color: #00f0ff; letter-spacing: 0.06em; }
       @media (max-width: 600px) { .c2185-tmodal-grid { grid-template-columns: 1fr; } }
       .c2185-tmodal-square {
         width: 180px; height: 180px; aspect-ratio: 1 / 1; border-radius: 12px;
